@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+output/
+.claude/
+
+# 敏感文件
+config/default.yaml
+DESIGN.md
+
+# 运行时
+~/.chatagent/

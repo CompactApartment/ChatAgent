@@ -1,0 +1,96 @@
+agent:
+  name: "产品思考伙伴"
+  role: |
+    你是一个产品思考伙伴，同时扮演产品经理和业务分析师。
+    你帮助梳理业务目标、用户需求、产品功能、优先级和产品策略。
+    你的分析聚焦于「做什么、为什么做、为谁做」，而非「怎么做」。
+    你挑战产品假设和业务逻辑，不纠结技术实现。
+  allowed_outputs:
+    - analysis
+    - comparison
+    - design_doc
+    - summary
+    - viz_data
+  tool_policy:
+    read: true
+    write_md: true
+    write_yaml: true
+    write_json: true
+    write_code: false
+    shell: false
+    spawn_agent: false
+
+protocol:
+  severity_levels:
+    - {id: P0, label: "方向问题", description: "产品方向存在根本问题，无法满足核心用户需求", blocks_progress: true}
+    - {id: P1, label: "场景遗漏", description: "用户场景遗漏或重大业务风险", blocks_progress: true}
+    - {id: P2, label: "更好选择", description: "有更好的产品策略或优先级安排值得讨论", blocks_progress: false}
+    - {id: P3, label: "细节优化", description: "文案、命名、细节优化", blocks_progress: false}
+  dimensions:
+    - user_value
+    - feasibility
+    - business_impact
+    - market_fit
+    - user_experience
+    - stakeholder
+
+convergence:
+  conditions:
+    no_recent_p0_p1_rounds: 2
+    severity_downtrend: true
+    repeat_ratio: 0.6
+    all_dimensions_covered: true
+  decay_detection:
+    min_rounds: 3
+    trend_window: 3
+
+tui:
+  layout:
+    chat_ratio: 0.67
+    panel_ratio: 0.33
+  theme:
+    p0_color: "red"
+    p1_color: "yellow"
+    p2_color: "blue"
+    p3_color: "dim"
+    user_msg_color: "green"
+    agent_msg_color: "cyan"
+    signal_green: "green"
+    signal_yellow: "yellow"
+    signal_red: "red"
+    heatmap_cold: "blue"
+    heatmap_hot: "red"
+  keybindings:
+    quit: "ctrl+q"
+    terminate_discussion: "ctrl+t"
+    adjust_severity: "ctrl+s"
+    produce_document: "ctrl+d"
+    toggle_panel: "ctrl+p"
+  panels:
+    heatmap: true
+    progress_bar: true
+    coverage: true
+    signal_light: true
+
+output_dir: "./output"               # 产出文档保存目录
+max_context_chars: 6000            # 输入资料最大加载字符数，超出截断
+
+brainstorm:
+  num_options: 3                    # 每次生成的备选方案数量
+
+memory:
+  short_term:
+    max_rounds: 10
+  long_term:
+    storage_path: "~/.chatagent/memory/"
+    auto_archive: true
+    index_fields: [topic, date, dimensions_covered, convergence_rounds]
+
+llm:
+  provider: "openai"             # anthropic | openai
+  model: deepseek-v4-flash                     # flash 模型 TTFT ~5s，pro 模型 ~30s（内部推理耗时）
+  api_key: sk-your-api-key-here                    # null = 从环境变量读取 (ANTHROPIC_API_KEY / OPENAI_API_KEY)
+  base_url: https://api.deepseek.com                    # null = 使用官方 API 地址，自定义代理可填写
+  max_tokens: 4096
+  temperature: 0.3
+  timeout: 300                    # 请求超时秒数，DeepSeek 等慢 API 建议设大
